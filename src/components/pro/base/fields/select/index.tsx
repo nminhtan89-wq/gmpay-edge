@@ -455,7 +455,7 @@ export function filterSelectOptions(
 
 function getSelectedValues(value: string | string[] | undefined) {
 	if (Array.isArray(value)) return value;
-	if (typeof value === "string") return [value];
+	if (typeof value === "string") return value ? [value] : [];
 	return [];
 }
 
