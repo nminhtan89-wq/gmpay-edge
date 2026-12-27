@@ -37,7 +37,7 @@ export async function checkReceivingMethodReadiness(
 			  AND pc.enabled = 1) AS connection_enabled,
 			 EXISTS (SELECT 1 FROM payment_ingresses pc WHERE pc.rail_code = pa.rail_code
 			  AND pc.enabled = 1
-			  AND (pr.kind IN ('exchange', 'wallet') OR pc.health_status = 'healthy')) AS connection_healthy
+			  AND (pr.kind IN ('exchange', 'wallet') OR pc.health_status IN ('healthy','degraded'))) AS connection_healthy
 			 FROM receiving_methods rm
 			 JOIN receiving_method_assets link ON link.receiving_method_id = rm.id
 			 JOIN payment_assets pa ON pa.id = link.payment_asset_id
