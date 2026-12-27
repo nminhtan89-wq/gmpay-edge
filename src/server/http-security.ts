@@ -1,16 +1,17 @@
 export function applySecurityHeaders(request: Request, response: Response) {
 	const headers = new Headers(response.headers);
-	const routePath = new URL(request.url).pathname;
+	const routePath = new URL(request.url).pathname; 
+	const isCheckoutRoute = /^\/checkout(?:\/|$)/.test(routePath);
 	const scriptSources = ["'self'", "'unsafe-inline'"];
 	if (routePath === "/docs") scriptSources.push("https://cdn.jsdmirror.com");
 	headers.set("x-content-type-options", "nosniff");
-	headers.set("x-frame-options", "DENY");
+	if (isCheckoutRoute) headers.delete("x-frame-options"); else headers.set("x-frame-options", "DENY");
 	headers.set("referrer-policy", "strict-origin-when-cross-origin");
 	headers.set(
 		"permissions-policy",
 		"camera=(), microphone=(), geolocation=(), payment=()",
 	);
-	headers.set("cross-origin-resource-policy", "same-origin");
+	headers.set("cross-origin-resource-policy", isCheckoutRoute ? "cross-origin" : "same-origin");
 	headers.set("cross-origin-opener-policy", "same-origin");
 	headers.set(
 		"content-security-policy",
@@ -18,7 +19,7 @@ export function applySecurityHeaders(request: Request, response: Response) {
 			"default-src 'self'",
 			"base-uri 'self'",
 			"object-src 'none'",
-			"frame-ancestors 'none'",
+			isCheckoutRoute ? "frame-ancestors https://shopmmo.com.vn" : "frame-ancestors 'none'",
 			"form-action 'self'",
 			"img-src 'self' data: blob: https:",
 			"font-src 'self' data:",
